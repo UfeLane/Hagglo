@@ -18,6 +18,8 @@ interface ScriptActionsProps {
   lang: string
   /** 语言中文名，例如「泰语」 */
   langName: string
+  /** 用户选的音色 key（如 female-soft / male-deep / merchant） */
+  timbre?: string
   size?: 'sm' | 'md'
 }
 
@@ -32,10 +34,10 @@ export default function ScriptActions({
   translation,
   lang,
   langName,
+  timbre = 'female-young',
   size = 'md'
 }: ScriptActionsProps) {
   const [playing, setPlaying] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [showing, setShowing] = useState(false)
 
   // 浏览器首次加载 voices 是异步的，先触发一下
@@ -56,73 +58,51 @@ export default function ScriptActions({
     await ensureVoicesLoaded()
 
     if (!hasVoiceFor(lang)) {
+      // 仅 native(浏览器原生 TTS) 模式可能没该语言语音；走 OpenAI 时永远 true
       showToast(`当前设备没装${langName}语音`, {
         type: 'warn',
-        detail: '已用中文译文兜底朗读。可去系统设置 → 语言/朗读 下载语音包获得真实口音。',
+        detail: '可在 .env 把 VITE_TTS_PROVIDER 改成 openai 走云端真人音；或去系统设置安装该语言语音包。',
         durationMs: 3200
       })
       setPlaying(true)
-      const h = speak(translation, 'zh-CN')
+      const h = speak(translation, 'zh-CN', { timbre })
       await h.done
       setPlaying(false)
       return
     }
 
     setPlaying(true)
+    const h = speak(text, lang, { timbre })
     showToast(`正在用${langName}播放`, { type: 'success', durationMs: 1400 })
-    const h = speak(text, lang)
     await h.done
     setPlaying(false)
   }
 
-  const handleCopy = async () => {
-    const payload = `${text}\n${translation}`
-    try {
-      await navigator.clipboard.writeText(payload)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-      showToast('已复制到剪贴板', {
-        type: 'success',
-        detail: '可粘到翻译 App / 微信 / 备忘录里给摊主看。\n' + payload
-      })
-    } catch {
-      showToast('复制失败，请手动选中文本', { type: 'error' })
-    }
-  }
-
-  const cls =
-    (size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1 text-xs') +
-    ' transition-colors'
+  const baseCls =
+    'border-[2.5px] border-toy-black font-mono font-bold uppercase tracking-wider transition-all active:translate-x-[1px] active:translate-y-[1px] ' +
+    (size === 'sm' ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-[11px]')
 
   return (
     <>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-1.5">
         <button
           onClick={handlePlay}
           className={
-            cls +
-            ' ' +
+            baseCls + ' ' +
             (playing
-              ? 'bg-action text-white animate-pulse'
-              : 'bg-gold-tint text-gold-deep active:opacity-80')
+              ? 'bg-combat text-toy-white animate-pulse'
+              : 'bg-gold-tint text-toy-black')
           }
-          style={{ borderRadius: 6 }}
+          style={{ borderRadius: 3 }}
         >
           {playing ? '⏸ 停止' : '🔊 播放'}
         </button>
         <button
           onClick={() => setShowing(true)}
-          className={cls + ' bg-action-tint text-action active:opacity-80'}
-          style={{ borderRadius: 6 }}
+          className={baseCls + ' bg-combat-tint text-toy-black'}
+          style={{ borderRadius: 3 }}
         >
           👀 给摊主看
-        </button>
-        <button
-          onClick={handleCopy}
-          className={cls + ' bg-brand-tint text-brand active:opacity-80'}
-          style={{ borderRadius: 6 }}
-        >
-          {copied ? '已复制 ✓' : '复制'}
         </button>
       </div>
       {showing && (
@@ -131,6 +111,7 @@ export default function ScriptActions({
           translation={translation}
           lang={lang}
           langName={langName}
+          timbre={timbre}
           onClose={() => setShowing(false)}
         />
       )}

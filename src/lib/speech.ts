@@ -69,9 +69,9 @@ export function hasVoiceFor(lang: string): boolean {
   return voices.some((v) => v.lang === lang || v.lang.toLowerCase().startsWith(base))
 }
 
-export function speak(text: string, lang: string, opts?: { rate?: number; pitch?: number }): SpeakHandle {
+export function speak(text: string, lang: string, opts?: { rate?: number; pitch?: number; timbre?: string }): SpeakHandle {
   if (PROVIDER === 'native') return speakNative(text, lang, opts)
-  return speakViaProxy(text, lang)
+  return speakViaProxy(text, lang, opts?.timbre)
 }
 
 export function stopSpeaking(): void {
@@ -123,31 +123,43 @@ function speakNative(
 
 let currentProxyAudio: HTMLAudioElement | null = null
 
-function speakViaProxy(text: string, lang: string): SpeakHandle {
+function speakViaProxy(text: string, lang: string, timbre?: string): SpeakHandle {
   let cancelled = false
   const done = (async () => {
     try {
       const res = await fetch(PROXY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, lang, provider: PROVIDER })
+        body: JSON.stringify({ text, lang, provider: PROVIDER, timbre })
       })
-      if (!res.ok) throw new Error('TTS proxy ' + res.status)
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '')
+        throw new Error(`TTS ${res.status}: ${errBody.slice(0, 200)}`)
+      }
       const blob = await res.blob()
       if (cancelled) return
+      if (blob.size < 100) {
+        // 上游返回的不是音频（可能是 JSON 错误）
+        const text = await blob.text().catch(() => '')
+        throw new Error('TTS 返回非音频: ' + text.slice(0, 200))
+      }
       const url = URL.createObjectURL(blob)
       const audio = new Audio(url)
       currentProxyAudio = audio
-      await new Promise<void>((resolve) => {
+      await new Promise<void>((resolve, reject) => {
         audio.onended = () => resolve()
-        audio.onerror = () => resolve()
-        audio.play().catch(() => resolve())
+        audio.onerror = () => reject(new Error('音频播放失败'))
+        audio.play().catch((err) => reject(err))
       })
       URL.revokeObjectURL(url)
     } catch (err) {
-      console.warn('[tts proxy] 失败，降级到 native：', err)
-      const h = speakNative(text, lang)
-      await h.done
+      console.warn('[tts proxy] 失败：', err)
+      // 派发错误事件，UI 层（ShowToMerchant / ScriptActions）可以监听
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('hagglo:tts-error', {
+          detail: { message: String(err && (err as any).message || err) }
+        }))
+      }
     }
   })()
   return {

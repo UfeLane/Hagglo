@@ -4,7 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#6A8C37" />
-    <title>砍价助手 · 海外旅行必备</title>
+    <!-- iOS PWA：加到主屏后全屏运行；status bar 半透明让灵动岛背景延展 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hagglo" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Hagglo · 海外旅行议价小参谋</title>
+    <!-- Google Fonts：Archivo Black（标题）+ Manrope（正文）+ JetBrains Mono（数字） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    />
     <!-- Leaflet：免费开源地图，瓦片走 OSM。后期换高德/Google 只改 MapPicker.tsx 即可 -->
     <link
       rel="stylesheet"

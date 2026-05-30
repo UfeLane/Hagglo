@@ -229,6 +229,17 @@ export const COUNTRIES: CountryOption[] = [
     exampleAskPrice: '80',
     exampleHaggleLine: '再便宜10索尔就买',
     cultureTip: '秘鲁可砍 20-40%，高原市场更友好；耐心 + 微笑 + 简单西语问候很有用。'
+  },
+  {
+    code: 'HKMO', name: '中国港澳', flag: '🇭🇰', langCode: 'yue-HK', langName: '粤语',
+    currency: 'HK$', currencyName: '港币',
+    center: { lat: 22.3193, lng: 114.1694 },
+    exampleItem: '街市手信',
+    sampleCity: '旺角女人街 / 澳门大三巴',
+    exampleStallNote: '旺角女人街中段，或澳门议事亭前地手信店',
+    exampleAskPrice: '180',
+    exampleHaggleLine: '平啲啦老板，俾150我得唔得呀',
+    cultureTip: '港澳街市/夜市可砍 1-3 成；用粤语「平啲啦」「平到几多」拉关系，付现 + 多买更易让步；正规商场基本不砍。'
   }
 ]
 

@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 字体（Archivo Black / Manrope / JetBrains Mono）已在 index.html <head> 加载，
+ * 见那里的 <link rel="stylesheet" href="https://fonts.googleapis.com/...">。
+ * 不在这里 @import 是因为 PostCSS 要求 @import 必须排在所有 @tailwind 之前，
+ * 放在 head 里更省心，dev server 也少一条警告。
+ */
+
 html,
 body,
 #root {
@@ -10,9 +16,10 @@ body,
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Helvetica, 'Microsoft YaHei', Arial, sans-serif;
-  background: #F5F2EA;
-  color: #1C1A12;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: #F9FAF6;
+  color: #121212;
+  font-feature-settings: 'cv11' 1, 'ss01' 1;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -21,9 +28,153 @@ body {
   box-sizing: border-box;
 }
 
-/* iOS 安全区底padding */
+/* iOS 安全区 padding —— 灵动岛 / 刘海 / 底部 home indicator
+ *   iPhone 17 PM: 灵动岛 ~59pt, home indicator ~34pt
+ */
+.pt-safe {
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
 .pb-safe {
   padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+/* App 容器：iPhone 17 PM 设计稿 440pt 宽，桌面端居中
+ * 移动端 < 440 时 max-w 不生效，自然铺满 viewport
+ */
+.app-shell {
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 100vh;
+  /* iOS 17+ 用 dynamic viewport 单位，避开 Safari 工具栏弹出收回 */
+  min-height: 100dvh;
+}
+
+/* === Brutalism 工具类 ===
+ * 用 @layer components 包起来，让它在 Tailwind utilities 之前注入。
+ * 否则 .brutal 的 background:#FFFFFF 会压过 bg-brand / bg-combat 这些 utility，
+ * 让所有彩色按钮变成空白盒子。
+ */
+@layer components {
+  /* 默认 brutal：淡灰细边、无阴影；点击/聚焦才出阴影 */
+  .brutal {
+    border: 1.5px solid #DBD5C9;
+    box-shadow: none;
+    border-radius: 8px;
+    transition: box-shadow 80ms ease-out, transform 80ms ease-out, border-color 80ms;
+  }
+  .brutal-sm {
+    border: 1.25px solid #DBD5C9;
+    box-shadow: none;
+    border-radius: 6px;
+    transition: box-shadow 80ms ease-out, transform 80ms ease-out, border-color 80ms;
+  }
+  .brutal:hover, .brutal:focus-visible {
+    border-color: #121212;
+    box-shadow: 3px 3px 0 0 #121212;
+  }
+  .brutal-sm:hover, .brutal-sm:focus-visible {
+    border-color: #121212;
+    box-shadow: 2px 2px 0 0 #121212;
+  }
+  .brutal:active,
+  .brutal-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 #121212;
+  }
+  .brutal-sm:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 0 #121212;
+  }
+
+  /* 表单输入：1.5px 淡灰，聚焦时只加柔和金色环，不改边色 */
+  .input-line {
+    border: 1.5px solid #DBD5C9;
+    border-radius: 8px;
+    background: #FFFFFF;
+    box-shadow: none;
+    transition: box-shadow 120ms;
+  }
+  .input-line:focus,
+  .input-line:focus-within {
+    border-color: #DBD5C9;
+    box-shadow: 0 0 0 3px rgba(217, 190, 54, 0.35);
+    outline: none;
+  }
+
+  /* === Toyism 玩具主义工具类（圆点边框 + 大圆角 + 默认无阴影） ===
+   * 三种语境色：cool(橄榄绿) / warm(砖红) / accent(深金)
+   * 默认 dotted 圆点边，点击才出彩色硬阴影
+   */
+  .toyist-cool {
+    border: 2.5px dotted #6A8C37;
+    border-radius: 14px;
+    box-shadow: none;
+    transition: box-shadow 100ms, transform 100ms;
+  }
+  .toyist-warm {
+    border: 2.5px dotted #A63117;
+    border-radius: 14px;
+    box-shadow: none;
+    transition: box-shadow 100ms, transform 100ms;
+  }
+  .toyist-accent {
+    border: 2.5px dotted #BF9A2C;
+    border-radius: 14px;
+    box-shadow: none;
+    transition: box-shadow 100ms, transform 100ms;
+  }
+  .toyist-cool:hover,
+  .toyist-cool:active {
+    box-shadow: 4px 4px 0 0 #6A8C37;
+  }
+  .toyist-warm:hover,
+  .toyist-warm:active {
+    box-shadow: 4px 4px 0 0 #A63117;
+  }
+  .toyist-accent:hover,
+  .toyist-accent:active {
+    box-shadow: 4px 4px 0 0 #D9BE36;
+  }
+  .toyist-cool:active,
+  .toyist-warm:active,
+  .toyist-accent:active {
+    transform: translate(2px, 2px);
+  }
+
+  /* 圆点虚线分割条 */
+  .dot-divider {
+    height: 0;
+    border: 0;
+    border-top: 3px dotted #BF9A2C;
+    margin: 16px 0;
+  }
+  .dot-divider-warm {
+    border-top-color: #A63117;
+  }
+
+  /* 顶部双色斜切横幅 */
+  .header-diagonal {
+    background-image:
+      linear-gradient(115deg, #6A8C37 0%, #6A8C37 62%, #D9BE36 62%, #D9BE36 100%);
+  }
+
+  /* 心跳：成交成功时把心形脉动放大 */
+  @keyframes heart-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.2); }
+  }
+  .heart-pulse {
+    animation: heart-pulse 1.4s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+/* 贴纸：emoji 当装饰用，可微微旋转抖动 */
+.sticker {
+  display: inline-block;
+  font-size: 1.5em;
+  transform-origin: center;
+  filter: drop-shadow(2px 2px 0 #121212);
 }
 
 /* 听筒动效：声波柱 */
@@ -35,19 +186,19 @@ body {
 }
 .wave > span {
   display: block;
-  width: 4px;
-  border-radius: 2px;
+  width: 6px;
   background: currentColor;
-  animation: wave 1s ease-in-out infinite;
+  border: 1.5px solid #121212;
+  animation: wave 0.9s ease-in-out infinite;
 }
 .wave > span:nth-child(1) { animation-delay: -0.9s; height: 30%; }
-.wave > span:nth-child(2) { animation-delay: -0.7s; height: 60%; }
-.wave > span:nth-child(3) { animation-delay: -0.5s; height: 90%; }
-.wave > span:nth-child(4) { animation-delay: -0.3s; height: 60%; }
+.wave > span:nth-child(2) { animation-delay: -0.7s; height: 65%; }
+.wave > span:nth-child(3) { animation-delay: -0.5s; height: 100%; }
+.wave > span:nth-child(4) { animation-delay: -0.3s; height: 65%; }
 .wave > span:nth-child(5) { animation-delay: -0.1s; height: 40%; }
 
 @keyframes wave {
-  0%, 100% { transform: scaleY(0.6); }
+  0%, 100% { transform: scaleY(0.55); }
   50%      { transform: scaleY(1.4); }
 }
 
@@ -59,17 +210,16 @@ body {
 .mic-halo::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: currentColor;
-  opacity: 0.25;
+  inset: -4px;
+  border: 3px solid currentColor;
+  background: transparent;
   animation: halo 1.6s ease-out infinite;
 }
 .mic-halo::after {
   animation-delay: 0.8s;
 }
 @keyframes halo {
-  0%   { transform: scale(1);   opacity: 0.35; }
-  80%  { transform: scale(1.8); opacity: 0; }
-  100% { transform: scale(1.8); opacity: 0; }
+  0%   { transform: scale(1);   opacity: 0.65; }
+  80%  { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1.6); opacity: 0; }
 }
